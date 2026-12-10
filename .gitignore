@@ -1,2 +1,6 @@
 #Ignore local readme
 README.md
+
+
+#Maven wrapper
+/target/

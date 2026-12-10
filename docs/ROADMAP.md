@@ -7,8 +7,8 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 **Goal** · Run a small Java program and understand how Maven builds it.
 
 - [ ] 1.1 Check the repository root, `java -version`, `javac -version` and `mvn -version`. Confirm Maven uses JDK 21. Resolve missing tools before moving on.
-- [ ] 1.2 Create a minimal `pom.xml` with Java release 21, UTF-8 and artifact ID `trending-repos`. Explain the Maven coordinates.
-- [ ] 1.3 Generate the Maven Wrapper and check `./mvnw -version`. Distinguish wrapper files from generated build output in `.gitignore`.
+- [x] 1.2 Create a minimal `pom.xml` with Java release 21, UTF-8 and artifact ID `trending-repos`. Explain the Maven coordinates.
+- [x] 1.3 Generate the Maven Wrapper and check `./mvnw -version`. Distinguish wrapper files from generated build output in `.gitignore`.
 - [ ] 1.4 Create `src/main/java/com/guidonunes/trending/Main.java`. Compile and run a minimal entry point from the terminal.
 - [ ] 1.5 Add JUnit Jupiter and configure test discovery. Write and run a smoke test for the startup behavior.
 
