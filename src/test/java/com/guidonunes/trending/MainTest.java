@@ -2,6 +2,7 @@ package com.guidonunes.trending;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.shadow.com.univocity.parsers.annotations.Validate;
 import picocli.CommandLine;
@@ -20,7 +21,7 @@ public class MainTest {
     private final StringWriter errors = new StringWriter();
     private final CommandLine commandLine = Main.createCommandLine()
             .setOut(new PrintWriter(output, true))
-            .setOut(new PrintWriter(errors, true));
+            .setErr(new PrintWriter(errors, true));
 
     @Test
     void useDefaultOptions() {
@@ -40,10 +41,35 @@ public class MainTest {
         assertUsageError(commandLine.execute(option), option);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "--duration, yesterday",
+            "--limit, 0",
+            "--limit, 1001",
+            "--limit, one"
+    })
+    void rejectsInvalidValues(String option, String value) {
+        assertUsageError(commandLine.execute(option, value), option);
+    }
+
+    @Test
+    void printsHelp() {
+        assertEquals(0, commandLine.execute("--help"));
+        assertTrue(output.toString().contains("Usage: trending-repos"));
+        assertTrue(output.toString().contains("trending-repos --duration month --limit 20"));
+        assertEquals("", errors.toString());
+    }
+
+    @Test
+    void printsVersion() {
+        assertEquals(0, commandLine.execute("--version"));
+        assertEquals("0.1.0-SNAPSHOT" + System.lineSeparator(), output.toString());
+        assertEquals("", errors.toString());
+    }
 
     private void assertUsageError(int exitCode, String option) {
         assertEquals(2, exitCode);
-        assertEquals("", errors.toString());
+        assertEquals("", output.toString());
 
         String errorText = errors.toString();
         String firstLine = errorText.lines().findFirst().orElse("");
