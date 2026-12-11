@@ -5,6 +5,8 @@ import picocli.CommandLine.TypeConversionException;
 import picocli.CommandLine.ITypeConverter;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Spec;
 
 import java.util.Locale;
 
@@ -33,10 +35,14 @@ public class TrendingCommand implements Runnable {
     )
     private int limit;
 
+    @Spec
+    private CommandSpec commandSpec;
+
     @Override
     public void run() {
         String durationName = duration.name().toLowerCase(Locale.ROOT);
-        System.out.println("duration=" + durationName + ", limit=" + limit);
+        String message = "duration=" + durationName + ", limit=" + limit;
+        commandSpec.commandLine().getOut().println(message);
     }
 
     private static final class LimitConverter implements ITypeConverter<Integer> {
