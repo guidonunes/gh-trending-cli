@@ -18,8 +18,8 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 **Goal** · Follow an argument from the shell into a typed Java value.
 
-- [ ] 2.1 Add Picocli and explain how Maven resolves the dependency.
-- [ ] 2.2 Create `TrendingCommand`, connect com.guidonunes.trending.Main and expose local help and version output.
+- [x] 2.1 Add Picocli and explain how Maven resolves the dependency.
+- [x] 2.2 Create `TrendingCommand`, connect com.guidonunes.trending.Main and expose local help and version output.
 - [ ] 2.3 Introduce the four `TimeRange` enum values and configure case-insensitive parsing with a week default.
 - [ ] 2.4 Parse `--limit` with a default of 10. Validate the range from 1 to 1,000. Temporarily echo the parsed options for verification.
 - [ ] 2.5 Replace the startup smoke test as needed. Test defaults, explicit options, unknown flags, missing values and invalid input using captured output.

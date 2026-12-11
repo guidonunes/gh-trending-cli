@@ -11,6 +11,6 @@ import picocli.CommandLine.Command;
 public class TrendingCommand implements Runnable {
     @Override
     public void run() {
-        System.out.println("Running TrendingCommand");
+        System.out.println("Trending repos");
     }
 }
