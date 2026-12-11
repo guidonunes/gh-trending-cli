@@ -20,6 +20,7 @@ public class MainTest {
         } finally {
             System.setOut(originalOut);
         }
-        assertEquals("Trending repos" + System.lineSeparator(), output.toString(UTF_8));
+        assertEquals("duration=week, limit=10" + System.lineSeparator(), output.toString(UTF_8));
+
     }
 }

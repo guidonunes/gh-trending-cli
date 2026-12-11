@@ -1,14 +1,19 @@
 package com.guidonunes.trending.cli;
 
 import com.guidonunes.trending.model.TimeRange;
+import picocli.CommandLine.TypeConversionException;
+import picocli.CommandLine.ITypeConverter;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
+
+import java.util.Locale;
 
 @Command(
        name="trending-repos",
        description = "Find recently created GitHub repositories ranked by stars.",
         mixinStandardHelpOptions = true,
-        version = "0.1.0-SNAPSHOT"
+        version = "0.1.0-SNAPSHOT",
+        footer = "Try trending-repos --duration month --limit 20"
 )
 public class TrendingCommand implements Runnable {
     @Option(
@@ -19,8 +24,39 @@ public class TrendingCommand implements Runnable {
     )
     private TimeRange duration;
 
+    @Option(
+            names = "--limit",
+            paramLabel = "N",
+            defaultValue = "10",
+            description = "Maximum results from 1 to 1000. Defaults to ${DEFAULT-VALUE}.",
+            converter = LimitConverter.class
+    )
+    private int limit;
+
     @Override
     public void run() {
-        System.out.println("Trending repos");
+        String durationName = duration.name().toLowerCase(Locale.ROOT);
+        System.out.println("duration=" + durationName + ", limit=" + limit);
+    }
+
+    private static final class LimitConverter implements ITypeConverter<Integer> {
+        private static final String INVALID_LIMIT_MESSAGE =
+                "Use an integer from 1 to 1000. GitHub Search returns at most 1000 results.";
+
+        @Override
+        public Integer convert(String value) {
+            int number;
+            try {
+                number = Integer.parseInt(value);
+            } catch (NumberFormatException e) {
+                throw new TypeConversionException(INVALID_LIMIT_MESSAGE);
+            }
+
+            if (number < 1 || number > 1000) {
+                throw new TypeConversionException(INVALID_LIMIT_MESSAGE);
+            }
+
+            return number;
+        }
     }
 }
