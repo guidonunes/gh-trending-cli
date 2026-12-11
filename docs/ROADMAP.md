@@ -30,8 +30,8 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 **Goal** · Predict the cutoff before running a test.
 
-- [ ] 3.1 Model a repository with a Java record. Explain identifiers, nullable fields and numeric types.
-- [ ] 3.2 Add cutoff calculation to the existing `TimeRange` enum using a supplied UTC time.
+- [x] 3.1 Model a repository with a Java record. Explain identifiers, nullable fields and numeric types.
+- [x] 3.2 Add cutoff calculation to the existing `TimeRange` enum using a supplied UTC time.
 - [ ] 3.3 Test all four durations, a month-end boundary and a leap day with fixed dates.
 
 **Acceptance** · The examples in [the specification](PROJECT.md) pass. Subtracting a year from February 29, 2024 yields February 28, 2023 at the same UTC time. No test relies on today's date.
