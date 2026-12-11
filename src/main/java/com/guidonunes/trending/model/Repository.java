@@ -4,7 +4,7 @@ public record Repository(
         long id,
         String fullName,
         String description,
-        int stargazerCount,
+        int stargazersCount,
         String language,
         String htmlUrl
 ) {
