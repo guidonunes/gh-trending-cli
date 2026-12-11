@@ -4,7 +4,7 @@ These are initial choices for the first release. When a decision changes, record
 
 ## 001 · Plain Java 21 and Maven
 
-The CLI performs a short request and exits. Main can assemble the few dependencies with ordinary constructors. This keeps object creation visible while learning Java. The project owns the wiring and lifecycle. Use Maven Wrapper for repeatable build commands after setup.
+The CLI performs a short request and exits. com.guidonunes.trending.Main can assemble the few dependencies with ordinary constructors. This keeps object creation visible while learning Java. The project owns the wiring and lifecycle. Use Maven Wrapper for repeatable build commands after setup.
 
 ## 002 · Use Picocli, Java HttpClient and Jackson
 

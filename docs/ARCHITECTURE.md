@@ -6,7 +6,7 @@ Use Java 21, Maven and plain Java objects. Add each class when the current lesso
 
 For `trending-repos --duration month --limit 20`, trace the following sequence.
 
-1. **Main** creates the clock, HTTP client, JSON mapper, service, formatter and command. It passes dependencies through constructors and forwards Picocli's exit code to the operating system.
+1. **com.guidonunes.trending.Main** creates the clock, HTTP client, JSON mapper, service, formatter and command. It passes dependencies through constructors and forwards Picocli's exit code to the operating system.
 2. **cli/TrendingCommand** uses Picocli to parse the duration and limit. It handles help and version locally. Valid searches go to the service.
 3. **service/TrendingService** reads the injected UTC clock once. It asks **model/TimeRange** for the cutoff and requests up to 20 matching items from the client.
 4. **client/GitHubClient** builds the encoded search URL and sends a GET request using Java HttpClient. Jackson maps the response into **model/SearchResponse** and **model/Repository** records.
@@ -35,6 +35,6 @@ Stop at the requested count, the end of available results or GitHub's search cei
 ## Verification strategy
 
 - Use JUnit with a fixed clock for date boundaries and deterministic examples.
-- Exercise Picocli with captured output streams. Keep process termination in Main so tests can inspect exit codes.
+- Exercise Picocli with captured output streams. Keep process termination in com.guidonunes.trending.Main so tests can inspect exit codes.
 - Use WireMock for request matching, paging, failures and timeouts. Keep tests independent of the live GitHub API.
 - Verify the packaged launcher separately from a directory outside the repository.

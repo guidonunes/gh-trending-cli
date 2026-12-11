@@ -9,17 +9,17 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 - [ ] 1.1 Check the repository root, `java -version`, `javac -version` and `mvn -version`. Confirm Maven uses JDK 21. Resolve missing tools before moving on.
 - [x] 1.2 Create a minimal `pom.xml` with Java release 21, UTF-8 and artifact ID `trending-repos`. Explain the Maven coordinates.
 - [x] 1.3 Generate the Maven Wrapper and check `./mvnw -version`. Distinguish wrapper files from generated build output in `.gitignore`.
-- [ ] 1.4 Create `src/main/java/com/guidonunes/trending/Main.java`. Compile and run a minimal entry point from the terminal.
+- [x] 1.4 Create `src/main/java/com/guidonunes/trending/Main.java`. Compile and run a minimal entry point from the terminal.
 - [ ] 1.5 Add JUnit Jupiter and configure test discovery. Write and run a smoke test for the startup behavior.
 
-**Acceptance** · The developer can run Main from the command line. `./mvnw clean verify` passes with at least one discovered test. No GitHub request is made.
+**Acceptance** · The developer can run com.guidonunes.trending.Main from the command line. `./mvnw clean verify` passes with at least one discovered test. No GitHub request is made.
 
 ## Phase 2 — Command-line arguments
 
 **Goal** · Follow an argument from the shell into a typed Java value.
 
 - [ ] 2.1 Add Picocli and explain how Maven resolves the dependency.
-- [ ] 2.2 Create `TrendingCommand`, connect Main and expose local help and version output.
+- [ ] 2.2 Create `TrendingCommand`, connect com.guidonunes.trending.Main and expose local help and version output.
 - [ ] 2.3 Introduce the four `TimeRange` enum values and configure case-insensitive parsing with a week default.
 - [ ] 2.4 Parse `--limit` with a default of 10. Validate the range from 1 to 1,000. Temporarily echo the parsed options for verification.
 - [ ] 2.5 Replace the startup smoke test as needed. Test defaults, explicit options, unknown flags, missing values and invalid input using captured output.
@@ -53,7 +53,7 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 - [ ] 5.1 Build `TrendingService` with an injected clock and client. Calculate the cutoff once.
 - [ ] 5.2 Support multiple pages, a stable page size, duplicate IDs, final trimming and early termination.
-- [ ] 5.3 Wire the service in Main. Replace the temporary argument echo with a basic list of returned repository names.
+- [ ] 5.3 Wire the service in com.guidonunes.trending.Main. Replace the temporary argument echo with a basic list of returned repository names.
 - [ ] 5.4 Test an empty result, fewer results than requested and a 101-item request using local fixtures.
 
 **Acceptance** · A request for 101 unique results uses pages 1 and 2 with size 100 when each page is full. The service returns exactly 101 records in server order. The default request uses one page.
