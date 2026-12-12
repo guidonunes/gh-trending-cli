@@ -42,7 +42,7 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 - [x] 4.1 Add Jackson. Map a small local JSON fixture to `SearchResponse` and repository records.
 - [x] 4.2 Build the search URI with an injectable base URI, encoded cutoff, ranking and paging parameters.
-- [ ] 4.3 Configure Java HttpClient, headers and timeouts. Fetch one page and check the HTTP status before parsing.
+- [x] 4.3 Configure Java HttpClient, headers and timeouts. Fetch one page and check the HTTP status before parsing.
 - [ ] 4.4 Add WireMock and test the full client against a local response. Inspect the received query and headers.
 
 **Acceptance** · A mock response produces correctly mapped records, including null optional fields. The test verifies the decoded query, descending star order and page size. No token or live API is needed.
