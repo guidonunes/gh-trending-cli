@@ -1,0 +1,15 @@
+{
+  "total_count": 1,
+  "incomplete_results": true,
+  "items": [
+    {
+      "id": 3000000001,
+      "full_name": "example/quiet-cli",
+      "description": null,
+      "stargazers_count": 428,
+      "language": null,
+      "html_url": "https://github.com/example/quiet-cli",
+      "fork": false
+    }
+  ]
+}
