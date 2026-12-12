@@ -1,14 +1,46 @@
 package com.guidonunes.trending.client;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.guidonunes.trending.model.SearchResponse;
+
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
+import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 public class GitHubClient {
+
+    private final URI baseUri;
+    private final HttpClient httpClient;
+    private final ObjectMapper mapper;
+
+    public GitHubClient(URI baseUri, HttpClient httpClient, ObjectMapper mapper) {
+        this.baseUri = baseUri;
+        this.httpClient = httpClient;
+        this.mapper = mapper;
+    }
+
+    public SearchResponse fetchPage(Instant cutoff, int page, int pageSize)
+            throws IOException, InterruptedException {
+        HttpRequest request = buildSearchRequest(baseUri, cutoff, page, pageSize);
+        HttpResponse<String> response = httpClient.send(
+                request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
+        );
+
+        if (response.statusCode() != 200) {
+            throw new IOException("GitHub search returned HTTP " + response.statusCode());
+        }
+
+        return mapper.readValue(response.body(), SearchResponse.class);
+    }
+
+
     static HttpRequest buildSearchRequest(URI baseUri, Instant cutoff, int page, int pageSize) {
         URI uri = buildSearchUri(baseUri, cutoff, page, pageSize);
 
