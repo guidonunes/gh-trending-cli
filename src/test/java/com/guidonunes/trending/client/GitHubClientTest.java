@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.net.URLDecoder;
+import java.net.http.HttpRequest;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,5 +29,21 @@ public class GitHubClientTest {
                         + "&sort=stars&order=desc&per_page=100&page=2",
                 decodedQuery
         );
+    }
+
+    @Test
+    void buildsGetRequestWithGitHubHeadersAndTimeout() {
+        URI baseUri = URI.create("http://localhost:8089");
+        Instant cutoff = Instant.parse("2026-02-28T12:00:00Z");
+
+        HttpRequest request = GitHubClient.buildSearchRequest(baseUri, cutoff, 1, 20);
+
+        assertEquals(GitHubClient.buildSearchUri(baseUri, cutoff, 1, 20), request.uri());
+        assertEquals("GET", request.method());
+        assertEquals("application/vnd.github+json",
+                request.headers().firstValue("Accept").orElseThrow());
+        assertEquals("trending-repos",
+                request.headers().firstValue("User-Agent").orElseThrow());
+        assertEquals(Duration.ofSeconds(10), request.timeout().orElseThrow());
     }
 }
