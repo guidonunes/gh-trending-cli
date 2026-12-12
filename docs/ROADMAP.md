@@ -40,7 +40,7 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 **Goal** · Trace a single HTTP request from a URL to a Java record.
 
-- [ ] 4.1 Add Jackson. Map a small local JSON fixture to `SearchResponse` and repository records.
+- [x] 4.1 Add Jackson. Map a small local JSON fixture to `SearchResponse` and repository records.
 - [ ] 4.2 Build the search URI with an injectable base URI, encoded cutoff, ranking and paging parameters.
 - [ ] 4.3 Configure Java HttpClient, headers and timeouts. Fetch one page and check the HTTP status before parsing.
 - [ ] 4.4 Add WireMock and test the full client against a local response. Inspect the received query and headers.
