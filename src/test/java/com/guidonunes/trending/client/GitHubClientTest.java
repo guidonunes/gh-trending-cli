@@ -3,13 +3,13 @@ package com.guidonunes.trending.client;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.github.tomakehurst.wiremock.WireMockServer;
+import com.guidonunes.trending.model.Repository;
 import com.guidonunes.trending.model.SearchResponse;
-import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.http.HttpClient;
@@ -18,6 +18,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GitHubClientTest {
@@ -58,29 +60,29 @@ public class GitHubClientTest {
 
     @Test
     void fetchesSuccessfulPageAndRejectsHttpError() throws IOException, InterruptedException {
-        byte[] fixture;
+        String fixture;
         try (InputStream input = getClass().getResourceAsStream("/fixtures/github-search.json")) {
             assertNotNull(input, "Missing GitHub search fixture");
-            fixture = input.readAllBytes();
+            fixture = new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
 
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/search/repositories", exchange -> {
-            try (exchange) {
-                if (exchange.getRequestURI().getRawQuery().endsWith("&page=1")) {
-                    exchange.sendResponseHeaders(200, fixture.length);
-                    exchange.getResponseBody().write(fixture);
-                } else {
-                    exchange.sendResponseHeaders(503, -1);
-                }
-            }
-        });
+        WireMockServer server = new WireMockServer(wireMockConfig()
+                .bindAddress("127.0.0.1")
+                .dynamicPort());
         server.start();
 
         try (HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
                 .build()) {
-            URI baseUri = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+            String searchPath = "/search/repositories";
+            server.stubFor(get(urlPathEqualTo(searchPath))
+                    .withQueryParam("page", equalTo("1"))
+                    .willReturn(okJson(fixture)));
+            server.stubFor(get(urlPathEqualTo(searchPath))
+                    .withQueryParam("page", equalTo("2"))
+                    .willReturn(aResponse().withStatus(503)));
+
+            URI baseUri = URI.create("http://127.0.0.1:" + server.port());
             JsonMapper mapper = JsonMapper.builder()
                     .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
                     .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -89,13 +91,27 @@ public class GitHubClientTest {
             Instant cutoff = Instant.parse("2026-02-28T12:00:00Z");
 
             SearchResponse response = client.fetchPage(cutoff, 1, 20);
-            assertEquals("example/quiet-cli", response.items().getFirst().fullName());
+            assertEquals(1, response.items().size());
+            Repository repository = response.items().getFirst();
+            assertEquals("example/quiet-cli", repository.fullName());
+            assertEquals(428, repository.stargazersCount());
+            assertNull(repository.description());
+            assertNull(repository.language());
+
+            server.verify(1, getRequestedFor(urlPathEqualTo(searchPath))
+                    .withQueryParam("q", equalTo("is:public created:>=2026-02-28T12:00:00Z"))
+                    .withQueryParam("sort", equalTo("stars"))
+                    .withQueryParam("order", equalTo("desc"))
+                    .withQueryParam("per_page", equalTo("20"))
+                    .withQueryParam("page", equalTo("1"))
+                    .withHeader("Accept", equalTo("application/vnd.github+json"))
+                    .withHeader("User-Agent", equalTo("trending-repos")));
 
             IOException error = assertThrows(IOException.class,
                     () -> client.fetchPage(cutoff, 2, 20));
             assertEquals("GitHub search returned HTTP 503", error.getMessage());
         } finally {
-            server.stop(0);
+            server.stop();
         }
     }
 
