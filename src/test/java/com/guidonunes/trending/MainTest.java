@@ -11,23 +11,79 @@ import java.io.StringWriter;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
+import com.github.tomakehurst.wiremock.junit5.WireMockTest;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+
+@WireMockTest
 public class MainTest {
     private final StringWriter output = new StringWriter();
     private final StringWriter errors = new StringWriter();
-    private final CommandLine commandLine = Main.createCommandLine()
-            .setOut(new PrintWriter(output, true))
-            .setErr(new PrintWriter(errors, true));
+    private HttpClient httpClient;
+    private CommandLine commandLine;
+
+    @BeforeEach
+    void setUp(WireMockRuntimeInfo wireMock) {
+        httpClient = HttpClient.newHttpClient();
+        Clock clock = Clock.fixed(Instant.parse("2026-03-31T12:00:00Z"), ZoneOffset.UTC);
+
+        commandLine = Main.createCommandLine(
+                        URI.create(wireMock.getHttpBaseUrl()), httpClient, clock)
+                .setOut(new PrintWriter(output, true))
+                .setErr(new PrintWriter(errors, true));
+    }
+
+    @AfterEach
+    void closeHttpClient() {
+        httpClient.close();
+    }
 
     @Test
     void useDefaultOptions() {
+        stubSearch("2026-03-24T12:00:00Z", "10");
+
         assertEquals(0, commandLine.execute());
-        assertEquals("duration=week, limit=10" + System.lineSeparator(), output.toString());
+        assertEquals("example/quiet-cli" + System.lineSeparator(), output.toString());
     }
 
     @Test
     void acceptExplicitOptions() {
+        stubSearch("2026-02-28T12:00:00Z", "20");
+
         assertEquals(0, commandLine.execute("--duration", "MoNtH", "--limit", "20"));
-        assertEquals("duration=month, limit=20" + System.lineSeparator(), output.toString());
+        assertEquals("example/quiet-cli" + System.lineSeparator(), output.toString());
+    }
+
+    private void stubSearch(String cutoff, String pageSize) {
+        stubFor(get(urlPathEqualTo("/search/repositories"))
+                .withQueryParam("q", equalTo("is:public created:>=" + cutoff))
+                .withQueryParam("page", equalTo("1"))
+                .withQueryParam("per_page", equalTo(pageSize))
+                .willReturn(okJson("""
+                        {
+                          "total_count": 1,
+                          "incomplete_results": false,
+                          "items": [{
+                            "id": 1,
+                            "full_name": "example/quiet-cli",
+                            "stargazers_count": 428,
+                            "html_url": "https://github.com/example/quiet-cli"
+                          }]
+                        }
+                        """)));
     }
 
     @ParameterizedTest

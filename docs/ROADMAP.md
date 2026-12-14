@@ -52,7 +52,7 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 **Goal** · Connect the command to real search behavior and explain which component owns each decision.
 
 - [x] 5.1 Build `TrendingService` with an injected clock and client. Calculate the cutoff once.
-- [ ] 5.2 Support multiple pages, a stable page size, duplicate IDs, final trimming and early termination.
+- [x] 5.2 Support multiple pages, a stable page size, duplicate IDs, final trimming and early termination.
 - [ ] 5.3 Wire the service in com.guidonunes.trending.Main. Replace the temporary argument echo with a basic list of returned repository names.
 - [ ] 5.4 Test an empty result, fewer results than requested and a 101-item request using local fixtures.
 

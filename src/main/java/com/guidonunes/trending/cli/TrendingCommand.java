@@ -1,5 +1,6 @@
 package com.guidonunes.trending.cli;
 
+import com.guidonunes.trending.model.Repository;
 import com.guidonunes.trending.model.TimeRange;
 import picocli.CommandLine.TypeConversionException;
 import picocli.CommandLine.ITypeConverter;
@@ -7,8 +8,12 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Spec;
+import com.guidonunes.trending.service.TrendingService;
+import picocli.CommandLine.ExitCode;
 
-import java.util.Locale;
+import java.io.IOException;
+import java.util.concurrent.Callable;
+
 
 @Command(
        name="trending-repos",
@@ -17,7 +22,13 @@ import java.util.Locale;
         version = "0.1.0-SNAPSHOT",
         footer = "Try trending-repos --duration month --limit 20"
 )
-public class TrendingCommand implements Runnable {
+public class TrendingCommand implements Callable<Integer> {
+    private final TrendingService service;
+
+    public TrendingCommand(TrendingService service) {
+        this.service = service;
+    }
+
     @Option(
             names = "--duration",
             paramLabel = "day|week|month|year",
@@ -39,11 +50,24 @@ public class TrendingCommand implements Runnable {
     private CommandSpec commandSpec;
 
     @Override
-    public void run() {
-        String durationName = duration.name().toLowerCase(Locale.ROOT);
-        String message = "duration=" + durationName + ", limit=" + limit;
-        commandSpec.commandLine().getOut().println(message);
+    public Integer call() {
+        var commandLine = commandSpec.commandLine();
+
+        try {
+            for (Repository repository : service.findTrending(duration, limit)) {
+                commandLine.getOut().println(repository.fullName());
+            }
+            return ExitCode.OK;
+        } catch (IOException e) {
+            commandLine.getErr().println("GitHub search failed.");
+            return ExitCode.SOFTWARE;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            commandLine.getErr().println("GitHub search interrupted.");
+            return ExitCode.SOFTWARE;
+        }
     }
+
 
     private static final class LimitConverter implements ITypeConverter<Integer> {
         private static final String INVALID_LIMIT_MESSAGE =
