@@ -53,8 +53,8 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 - [x] 5.1 Build `TrendingService` with an injected clock and client. Calculate the cutoff once.
 - [x] 5.2 Support multiple pages, a stable page size, duplicate IDs, final trimming and early termination.
-- [ ] 5.3 Wire the service in com.guidonunes.trending.Main. Replace the temporary argument echo with a basic list of returned repository names.
-- [ ] 5.4 Test an empty result, fewer results than requested and a 101-item request using local fixtures.
+- [x] 5.3 Wire the service in com.guidonunes.trending.Main. Replace the temporary argument echo with a basic list of returned repository names.
+- [x] 5.4 Test an empty result, fewer results than requested and a 101-item request using local fixtures.
 
 **Acceptance** · A request for 101 unique results uses pages 1 and 2 with size 100 when each page is full. The service returns exactly 101 records in server order. The default request uses one page.
 
