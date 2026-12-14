@@ -43,7 +43,7 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 - [x] 4.1 Add Jackson. Map a small local JSON fixture to `SearchResponse` and repository records.
 - [x] 4.2 Build the search URI with an injectable base URI, encoded cutoff, ranking and paging parameters.
 - [x] 4.3 Configure Java HttpClient, headers and timeouts. Fetch one page and check the HTTP status before parsing.
-- [ ] 4.4 Add WireMock and test the full client against a local response. Inspect the received query and headers.
+- [x] 4.4 Add WireMock and test the full client against a local response. Inspect the received query and headers.
 
 **Acceptance** · A mock response produces correctly mapped records, including null optional fields. The test verifies the decoded query, descending star order and page size. No token or live API is needed.
 
@@ -51,7 +51,7 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 **Goal** · Connect the command to real search behavior and explain which component owns each decision.
 
-- [ ] 5.1 Build `TrendingService` with an injected clock and client. Calculate the cutoff once.
+- [x] 5.1 Build `TrendingService` with an injected clock and client. Calculate the cutoff once.
 - [ ] 5.2 Support multiple pages, a stable page size, duplicate IDs, final trimming and early termination.
 - [ ] 5.3 Wire the service in com.guidonunes.trending.Main. Replace the temporary argument echo with a basic list of returned repository names.
 - [ ] 5.4 Test an empty result, fewer results than requested and a 101-item request using local fixtures.
