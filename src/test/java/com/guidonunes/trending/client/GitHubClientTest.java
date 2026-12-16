@@ -80,7 +80,8 @@ public class GitHubClientTest {
                     .willReturn(okJson(fixture)));
             server.stubFor(get(urlPathEqualTo(searchPath))
                     .withQueryParam("page", equalTo("2"))
-                    .willReturn(aResponse().withStatus(503)));
+                    .willReturn(aResponse().withStatus(503)
+                            .withHeader("Retry-After", "30")));
 
             URI baseUri = URI.create("http://127.0.0.1:" + server.port());
             JsonMapper mapper = JsonMapper.builder()
@@ -107,8 +108,11 @@ public class GitHubClientTest {
                     .withHeader("Accept", equalTo("application/vnd.github+json"))
                     .withHeader("User-Agent", equalTo("trending-repos")));
 
-            IOException error = assertThrows(IOException.class,
+            GitHubHttpException error = assertThrows(GitHubHttpException.class,
                     () -> client.fetchPage(cutoff, 2, 20));
+
+            assertEquals(503, error.statusCode());
+            assertEquals("30", error.headers().firstValue("Retry-After").orElseThrow());
             assertEquals("GitHub search returned HTTP 503", error.getMessage());
         } finally {
             server.stop();

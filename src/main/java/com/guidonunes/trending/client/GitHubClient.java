@@ -33,8 +33,9 @@ public class GitHubClient {
                 request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
         );
 
-        if (response.statusCode() != 200) {
-            throw new IOException("GitHub search returned HTTP " + response.statusCode());
+        int statusCode = response.statusCode();
+        if (statusCode != 200) {
+            throw new GitHubHttpException(statusCode, response.headers());
         }
 
         return mapper.readValue(response.body(), SearchResponse.class);
