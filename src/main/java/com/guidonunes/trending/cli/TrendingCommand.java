@@ -1,5 +1,6 @@
 package com.guidonunes.trending.cli;
 
+import com.guidonunes.trending.formatter.ConsoleFormatter;
 import com.guidonunes.trending.model.Repository;
 import com.guidonunes.trending.model.TimeRange;
 import picocli.CommandLine.TypeConversionException;
@@ -12,6 +13,7 @@ import com.guidonunes.trending.service.TrendingService;
 import picocli.CommandLine.ExitCode;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.Callable;
 
 
@@ -24,9 +26,12 @@ import java.util.concurrent.Callable;
 )
 public class TrendingCommand implements Callable<Integer> {
     private final TrendingService service;
+    private final ConsoleFormatter formatter;
 
-    public TrendingCommand(TrendingService service) {
+    public TrendingCommand(TrendingService service, ConsoleFormatter formatter)
+    {
         this.service = service;
+        this.formatter = formatter;
     }
 
     @Option(
@@ -54,9 +59,8 @@ public class TrendingCommand implements Callable<Integer> {
         var commandLine = commandSpec.commandLine();
 
         try {
-            for (Repository repository : service.findTrending(duration, limit)) {
-                commandLine.getOut().println(repository.fullName());
-            }
+            List<Repository> repositories = service.findTrending(duration, limit);
+            commandLine.getOut().println(formatter.formatResults(duration, repositories));
             return ExitCode.OK;
         } catch (IOException e) {
             commandLine.getErr().println("GitHub search failed.");

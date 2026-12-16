@@ -56,7 +56,7 @@ public class MainTest {
         stubSearch("2026-03-24T12:00:00Z", "10");
 
         assertEquals(0, commandLine.execute());
-        assertEquals("example/quiet-cli" + System.lineSeparator(), output.toString());
+        assertEquals(expectedSingleResult("Last week"), output.toString());
     }
 
     @Test
@@ -64,7 +64,7 @@ public class MainTest {
         stubSearch("2026-02-28T12:00:00Z", "20");
 
         assertEquals(0, commandLine.execute("--duration", "MoNtH", "--limit", "20"));
-        assertEquals("example/quiet-cli" + System.lineSeparator(), output.toString());
+        assertEquals(expectedSingleResult("Last month"), output.toString());
     }
 
     private void stubSearch(String cutoff, String pageSize) {
@@ -80,6 +80,8 @@ public class MainTest {
                             "id": 1,
                             "full_name": "example/quiet-cli",
                             "stargazers_count": 428,
+                            "description": "A compact terminal reader\\nfor build logs.\\u0007",
+                            "language": "Java",
                             "html_url": "https://github.com/example/quiet-cli"
                           }]
                         }
@@ -127,4 +129,32 @@ public class MainTest {
         assertTrue(firstLine.contains(option), errorText);
         assertTrue(errorText.contains("trending-repos --duration month --limit 20"), errorText);
     }
+
+    private static String expectedSingleResult(String period) {
+        return String.join(System.lineSeparator(),
+                "New GitHub repositories · " + period + " · 1 result",
+                "",
+                "1. example/quiet-cli    428 stars    Java",
+                "   A compact terminal reader for build logs.",
+                "   https://github.com/example/quiet-cli",
+                "");
+    }
+
+    @Test
+    void printsEmptyResultsAndExitsSuccessfully() {
+        stubFor(get(urlPathEqualTo("/search/repositories"))
+                .withQueryParam("page", equalTo("1"))
+                .willReturn(okJson("""
+                        {"total_count": 0, "incomplete_results": false, "items": []}
+                        """)));
+
+        assertEquals(0, commandLine.execute());
+        assertEquals(String.join(System.lineSeparator(),
+                "New GitHub repositories · Last week · 0 results",
+                "",
+                "No repositories found.",
+                ""), output.toString());
+        assertEquals("", errors.toString());
+    }
+
 }
