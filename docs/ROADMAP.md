@@ -62,7 +62,7 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 **Goal** · Make the results readable without mixing formatting and networking.
 
-- [ ] 6.1 Write `ConsoleFormatter` for a single ranked entry with all required fields.
+- [x] 6.1 Write `ConsoleFormatter` for a single ranked entry with all required fields.
 - [ ] 6.2 Add a heading, empty state, missing-field fallbacks and safe handling of long or multiline descriptions.
 - [ ] 6.3 Connect the formatter to the command. Test output using local records and captured streams.
 
