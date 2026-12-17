@@ -1,5 +1,6 @@
 package com.guidonunes.trending.client;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.guidonunes.trending.model.SearchResponse;
 
@@ -44,7 +45,21 @@ public class GitHubClient {
         }
 
 
-        return mapper.readValue(response.body(), SearchResponse.class);
+        return parseSearchResponse(response.body());
+    }
+
+    private SearchResponse parseSearchResponse(String body) throws InvalidSearchResponseException {
+        try {
+            SearchResponse response = mapper.readerFor(SearchResponse.class)
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .readValue(body);
+            if(response == null) {
+                throw new InvalidSearchResponseException();
+            }
+            return response;
+        } catch (JsonProcessingException e) {
+            throw new InvalidSearchResponseException(e);
+        }
     }
 
 

@@ -196,4 +196,23 @@ public class MainTest {
         assertEquals("GitHub search rate limit reached. " + expectedAdvice
                 + System.lineSeparator(), errors.toString());
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{broken",
+            """
+            {"total_count": 0, "incomplete_results": false, "items": []}
+            {}
+            """,
+            "null"
+    })
+    void rejectsInvalidSearchResponse(String body) {
+        stubFor(get(urlPathEqualTo("/search/repositories"))
+                .willReturn(okJson(body)));
+
+        assertEquals(1, commandLine.execute());
+        assertEquals("", output.toString());
+        assertEquals("GitHub returned an invalid search response. Try again."
+                + System.lineSeparator(), errors.toString());
+    }
 }

@@ -1,6 +1,7 @@
 package com.guidonunes.trending.cli;
 
 import com.guidonunes.trending.client.GitHubHttpException;
+import com.guidonunes.trending.client.InvalidSearchResponseException;
 import com.guidonunes.trending.formatter.ConsoleFormatter;
 import com.guidonunes.trending.model.Repository;
 import com.guidonunes.trending.model.TimeRange;
@@ -76,9 +77,8 @@ public class TrendingCommand implements Callable<Integer> {
         } catch (HttpTimeoutException e) {
             commandLine.getErr().println("GitHub search timed out. Try again.");
             return ExitCode.SOFTWARE;
-        } catch (SocketException | UnknownHostException e) {
-            commandLine.getErr().println(
-                    "Could not reach GitHub. Check your network connection and try again.");
+        } catch (InvalidSearchResponseException e) {
+            commandLine.getErr().println(e.getMessage());
             return ExitCode.SOFTWARE;
         } catch (IOException e) {
             commandLine.getErr().println("GitHub search failed.");
