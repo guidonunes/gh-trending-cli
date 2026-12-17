@@ -74,7 +74,7 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 - [x] 7.1 Distinguish rate limits from other 403 responses. Handle 429, invalid queries and server errors. Use available retry headers when appropriate.
 - [x] 7.2 Handle connection failures, timeouts and interruption. Preserve the thread interrupt flag.
-- [ ] 7.3 Reject malformed responses, missing required fields and incomplete searches. Handle a failed second page.
+- [x] 7.3 Reject malformed responses, missing required fields and incomplete searches. Handle a failed second page.
 - [ ] 7.4 Map failures to stderr and exit codes. Test each failure category with deterministic fixtures.
 
 **Acceptance** · API failures exit with 1 and usage errors with 2. No stack trace or partial success appears. A rate-limit message gives accurate guidance without inventing a delay.

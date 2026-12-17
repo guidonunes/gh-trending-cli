@@ -5,6 +5,7 @@ import com.guidonunes.trending.client.InvalidSearchResponseException;
 import com.guidonunes.trending.formatter.ConsoleFormatter;
 import com.guidonunes.trending.model.Repository;
 import com.guidonunes.trending.model.TimeRange;
+import com.guidonunes.trending.service.IncompleteSearchException;
 import picocli.CommandLine.TypeConversionException;
 import picocli.CommandLine.ITypeConverter;
 import picocli.CommandLine.Command;
@@ -77,7 +78,11 @@ public class TrendingCommand implements Callable<Integer> {
         } catch (HttpTimeoutException e) {
             commandLine.getErr().println("GitHub search timed out. Try again.");
             return ExitCode.SOFTWARE;
-        } catch (InvalidSearchResponseException e) {
+        } catch (SocketException | UnknownHostException e) {
+            commandLine.getErr().println(
+                    "Could not reach GitHub. Check your network connection and try again.");
+            return ExitCode.SOFTWARE;
+        } catch (InvalidSearchResponseException | IncompleteSearchException e) {
             commandLine.getErr().println(e.getMessage());
             return ExitCode.SOFTWARE;
         } catch (IOException e) {

@@ -36,6 +36,10 @@ public class TrendingService {
 
         for (int page = 1; (page - 1) * pageSize < MAX_SEARCH_RESULTS; page++) {
             SearchResponse response = client.fetchPage(cutoff, page, pageSize);
+            if (response.incompleteResults()) {
+                throw new IncompleteSearchException();
+            }
+
             List<Repository> items = response.items();
 
             for (Repository repository : items) {

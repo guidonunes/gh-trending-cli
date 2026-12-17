@@ -22,6 +22,8 @@ import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @WireMockTest
 public class MainTest {
@@ -234,5 +236,49 @@ public class MainTest {
         assertEquals("", output.toString());
         assertEquals("GitHub returned an invalid search response. Try again."
                 + System.lineSeparator(), errors.toString());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "200, GitHub returned an incomplete search. Try again.",
+            "503, GitHub search is unavailable (HTTP 503). Try again later."
+    })
+    void suppressesPartialResultsWhenSecondPageFails(int status, String expectedError) {
+        String path = "/search/repositories";
+        String firstPageItems = IntStream.rangeClosed(1, 100)
+                .mapToObj(MainTest::repositoryJson)
+                .collect(Collectors.joining(","));
+
+        stubFor(get(urlPathEqualTo(path))
+                .withQueryParam("page", equalTo("1"))
+                .withQueryParam("per_page", equalTo("100"))
+                .willReturn(okJson("""
+                        {"total_count": 101, "incomplete_results": false, "items": [%s]}
+                        """.formatted(firstPageItems))));
+
+        stubFor(get(urlPathEqualTo(path))
+                .withQueryParam("page", equalTo("2"))
+                .withQueryParam("per_page", equalTo("100"))
+                .willReturn(okJson("""
+                        {"total_count": 101, "incomplete_results": true, "items": [%s]}
+                        """.formatted(repositoryJson(101))).withStatus(status)));
+
+        assertEquals(1, commandLine.execute("--limit", "101"));
+        assertEquals("", output.toString());
+        assertEquals(expectedError + System.lineSeparator(), errors.toString());
+
+        verify(1, getRequestedFor(urlPathEqualTo(path)).withQueryParam("page", equalTo("1")));
+        verify(1, getRequestedFor(urlPathEqualTo(path)).withQueryParam("page", equalTo("2")));
+    }
+
+    private static String repositoryJson(int id) {
+        return """
+                {
+                  "id": %1$s,
+                  "full_name": "example/repo-%1$s",
+                  "stargazers_count": 428,
+                  "html_url": "https://github.com/example/repo-%1$s"
+                }
+                """.formatted(id);
     }
 }
