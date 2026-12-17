@@ -1,5 +1,6 @@
 package com.guidonunes.trending.cli;
 
+import com.guidonunes.trending.client.GitHubHttpException;
 import com.guidonunes.trending.formatter.ConsoleFormatter;
 import com.guidonunes.trending.model.Repository;
 import com.guidonunes.trending.model.TimeRange;
@@ -62,6 +63,9 @@ public class TrendingCommand implements Callable<Integer> {
             List<Repository> repositories = service.findTrending(duration, limit);
             commandLine.getOut().println(formatter.formatResults(duration, repositories));
             return ExitCode.OK;
+        } catch (GitHubHttpException e) {
+            commandLine.getErr().println(describeHttpFailure(e));
+            return ExitCode.SOFTWARE;
         } catch (IOException e) {
             commandLine.getErr().println("GitHub search failed.");
             return ExitCode.SOFTWARE;
@@ -70,6 +74,23 @@ public class TrendingCommand implements Callable<Integer> {
             commandLine.getErr().println("GitHub search interrupted.");
             return ExitCode.SOFTWARE;
         }
+    }
+
+    private static String describeHttpFailure(GitHubHttpException error) {
+        if (error.isRateLimited()) {
+            return "GitHub search rate limit reached. Try again later.";
+        }
+
+        int status = error.statusCode();
+        if (status >= 500 && status <= 599) {
+            return "GitHub search is unavailable (HTTP " + status + "). Try again later.";
+        }
+
+        return switch (status) {
+            case 401, 403 -> "GitHub refused the search (HTTP " + status + ").";
+            case 400, 422 -> "GitHub rejected the search query (HTTP " + status + ").";
+            default -> error.getMessage() + ".";
+        };
     }
 
 

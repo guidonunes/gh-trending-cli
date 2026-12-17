@@ -13,6 +13,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Locale;
 
 public class GitHubClient {
 
@@ -35,11 +38,27 @@ public class GitHubClient {
 
         int statusCode = response.statusCode();
         if (statusCode != 200) {
-            throw new GitHubHttpException(statusCode, response.headers());
+            boolean secondaryRateLimitReported =
+                    statusCode == 403 && reportsSecondaryRateLimit(response.body());
+            throw new GitHubHttpException(statusCode, response.headers(), secondaryRateLimitReported);
         }
+
 
         return mapper.readValue(response.body(), SearchResponse.class);
     }
+
+
+    private boolean reportsSecondaryRateLimit(String body) {
+        try {
+            JsonNode error = mapper.readTree(body);
+            return error != null && error.path("message").asText("")
+                    .toLowerCase(Locale.ROOT)
+                    .contains("secondary rate limit");
+        } catch (JsonProcessingException e) {
+            return false;
+        }
+    }
+
 
 
     static HttpRequest buildSearchRequest(URI baseUri, Instant cutoff, int page, int pageSize) {

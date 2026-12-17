@@ -8,6 +8,7 @@ import picocli.CommandLine;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,12 +22,6 @@ import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-
-import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
-import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 
 @WireMockTest
 public class MainTest {
@@ -118,6 +113,19 @@ public class MainTest {
         assertEquals(0, commandLine.execute("--version"));
         assertEquals("0.1.0-SNAPSHOT" + System.lineSeparator(), output.toString());
         assertEquals("", errors.toString());
+    }
+
+    @Test
+    void reportsSecondaryRateLimitWithoutRetryHeader() {
+        stubFor(get(urlPathEqualTo("/search/repositories"))
+                .willReturn(aResponse().withStatus(403).withBody("""
+                        {"message": "You have exceeded a secondary rate limit."}
+                        """)));
+
+        assertEquals(1, commandLine.execute());
+        assertEquals("", output.toString());
+        assertEquals("GitHub search rate limit reached. Try again later."
+                + System.lineSeparator(), errors.toString());
     }
 
     private void assertUsageError(int exitCode, String option) {
