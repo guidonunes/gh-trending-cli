@@ -83,8 +83,8 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 
 **Goal** · Make a clean checkout reproducible.
 
-- [ ] 8.1 Run `./mvnw clean verify` locally and inspect the test counts.
-- [ ] 8.2 Prepare a GitHub Actions workflow for pushes and pull requests using JDK 21 and the Maven Wrapper.
+- [x] 8.1 Run `./mvnw clean verify` locally and inspect the test counts.
+- [x] 8.2 Prepare a GitHub Actions workflow for pushes and pull requests using JDK 21 and the Maven Wrapper.
 - [ ] 8.3 Review wrapper permissions and workflow logs after the developer publishes the branch. Keep remote verification pending until a run is observed.
 
 **Acceptance** · Local verification passes. A clean CI run reports passing tests without GitHub search credentials. Publication remains the developer's choice.
