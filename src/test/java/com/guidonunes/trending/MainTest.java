@@ -204,7 +204,27 @@ public class MainTest {
             {"total_count": 0, "incomplete_results": false, "items": []}
             {}
             """,
-            "null"
+            "null",
+            """
+            {"total_count": 0, "items": []}
+            """,
+            """
+            {"total_count": null, "incomplete_results": false, "items": []}
+            """,
+            """
+            {"total_count": 1, "incomplete_results": false, "items": [null]}
+            """,
+            """
+            {
+              "total_count": 1,
+              "incomplete_results": false,
+              "items": [{
+                "id": 1,
+                "full_name": "example/quiet-cli",
+                "html_url": "https://github.com/example/quiet-cli"
+              }]
+            }
+            """
     })
     void rejectsInvalidSearchResponse(String body) {
         stubFor(get(urlPathEqualTo("/search/repositories"))

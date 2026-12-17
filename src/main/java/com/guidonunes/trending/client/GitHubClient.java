@@ -52,6 +52,7 @@ public class GitHubClient {
         try {
             SearchResponse response = mapper.readerFor(SearchResponse.class)
                     .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .with(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
                     .readValue(body);
             if(response == null) {
                 throw new InvalidSearchResponseException();

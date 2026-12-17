@@ -1,11 +1,19 @@
 package com.guidonunes.trending.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
+
 public record Repository(
-        long id,
+        @JsonProperty(required = true) long id,
+        @JsonProperty(required = true)
+        @JsonSetter(nulls = Nulls.FAIL)
         String fullName,
         String description,
-        int stargazersCount,
+        @JsonProperty(required = true) int stargazersCount,
         String language,
+        @JsonProperty(required = true)
+        @JsonSetter(nulls = Nulls.FAIL)
         String htmlUrl
 ) {
 }
