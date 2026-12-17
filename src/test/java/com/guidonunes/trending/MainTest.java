@@ -281,4 +281,24 @@ public class MainTest {
                 }
                 """.formatted(id);
     }
+
+    @ParameterizedTest
+    @CsvSource({
+            "403, GitHub refused the search (HTTP 403).",
+            "422, GitHub rejected the search query (HTTP 422).",
+            "404, GitHub search returned HTTP 404."
+    })
+    void reportsHttpFailuresWithoutPrintingResponseBody(int status, String expectedError) {
+        stubFor(get(urlPathEqualTo("/search/repositories"))
+                .willReturn(aResponse().withStatus(status)
+                        .withHeader("X-RateLimit-Remaining", "7")
+                        .withHeader("X-RateLimit-Reset", "1774962000")
+                        .withBody("""
+                                {"message": "Details from the test fixture"}
+                                """)));
+
+        assertEquals(1, commandLine.execute());
+        assertEquals("", output.toString());
+        assertEquals(expectedError + System.lineSeparator(), errors.toString());
+    }
 }
