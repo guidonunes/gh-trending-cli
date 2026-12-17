@@ -1,0 +1,4 @@
+#!/bin/sh
+
+jar_path="$HOME/.local/share/trending-repos/trending-repos.jar"
+exec java -jar "$jar_path" "$@"

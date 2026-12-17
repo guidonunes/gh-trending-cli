@@ -94,7 +94,7 @@ Start at **1.1**. Each checkbox is a separate lesson. Tick it after you apply th
 **Goal** · Run the CLI from outside the source tree.
 
 - [x] 9.1 Package an executable JAR with its runtime dependencies and verify `java -jar` with `--help`.
-- [ ] 9.2 Create a Linux launcher named `trending-repos` and install it under `~/.local/bin`. Resolve the JAR independently of the working directory.
+- [x] 9.2 Create a Linux launcher named `trending-repos` and install it under `~/.local/bin`. Resolve the JAR independently of the working directory.
 - [ ] 9.3 Test help, invalid input and the sample month request from another directory. Keep the live request separate from automated tests.
 - [ ] 9.4 Replace the planning status in the README with verified prerequisites, build, install, usage, troubleshooting and removal instructions. Prepare release notes.
 
