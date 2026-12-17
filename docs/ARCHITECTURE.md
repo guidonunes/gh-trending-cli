@@ -11,7 +11,7 @@ For `trending-repos --duration month --limit 20`, trace the following sequence.
 3. **service/TrendingService** reads the injected UTC clock once. It asks **model/TimeRange** for the cutoff and requests up to 20 matching items from the client.
 4. **client/GitHubClient** builds the encoded search URL and sends a GET request using Java HttpClient. Jackson maps the response into **model/SearchResponse** and **model/Repository** records.
 5. **TrendingService** preserves GitHub's ranking, removes duplicate repository IDs across pages and applies the final limit.
-6. **formatter/ConsoleFormatter** produces plain text. The command prints results to stdout or a concise error to stderr.
+6. **formatter/ConsoleFormatter** formats the ranked entries with optional bold repository names for terminal output. The command prints results to stdout or a concise error to stderr.
 
 Keep network code in the client, selection rules in the service and printing in the CLI. Prefer a concrete class until a second implementation or test need justifies an interface.
 

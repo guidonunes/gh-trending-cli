@@ -14,6 +14,10 @@ trending-repos --help
 trending-repos --version
 ```
 
+With no arguments in an interactive terminal, prompt for the time window and
+limit. An empty answer selects the default, and end of input cancels the search.
+With no console and no arguments, use the defaults directly.
+
 | Option | Default | Behavior |
 | --- | --- | --- |
 | `--duration` | `week` | Accept the four names above, case-insensitively. |
@@ -31,7 +35,7 @@ For a clock fixed at `2026-03-31T12:00:00Z`, the week cutoff is `2026-03-24T12:0
 
 ## Output
 
-Show a short heading with the selected period, then one ranked entry per result. Include the owner and name, star count, main language, description and clickable URL. Keep the output readable in a narrow terminal. Use plain text and collapse line breaks in descriptions. Strip terminal control characters from remote text.
+Show a short heading with the selected period, then one ranked entry per result. Include the owner and name, star count, main language, description and clickable URL. Keep the output readable in a narrow terminal. Bold repository names in an interactive terminal and use plain text for redirected output. Collapse line breaks in descriptions and strip terminal control characters from remote text.
 
 Illustrative output for a fictional repository follows.
 

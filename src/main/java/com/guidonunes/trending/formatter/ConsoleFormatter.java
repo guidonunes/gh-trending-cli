@@ -9,15 +9,26 @@ import java.util.StringJoiner;
 
 public class ConsoleFormatter {
     private static final int MAX_DESCRIPTION_CODE_POINTS = 72;
+    private static final String BOLD = "\u001B[1m";
+    private static final String RESET = "\u001B[0m";
+    private final boolean boldRepositoryNames;
 
+    public ConsoleFormatter() {
+        this(false);
+    }
+
+    public ConsoleFormatter(boolean boldRepositoryNames) {
+        this.boldRepositoryNames = boldRepositoryNames;
+    }
 
     public String formatEntry(int rank, Repository repository) {
+        String name = cleanText(repository.fullName());
         String language = cleanText(repository.language());
         return String.format(
                 Locale.ROOT,
                 "%d. %s    %d stars    %s%n   %s%n   %s",
                 rank,
-                cleanText(repository.fullName()),
+                boldRepositoryNames ? BOLD + name + RESET : name,
                 repository.stargazersCount(),
                 language.isEmpty() ? "Unknown" : language,
                 formatDescription(repository.description()),

@@ -38,7 +38,17 @@ Add that line to your shell’s startup file to keep it for future terminals.
 
 ## Usage
 
-The launcher works from any directory. Try these commands:
+Run the launcher from any directory to open the interactive prompts:
+
+```sh
+trending-repos
+```
+
+Enter a time window and a result limit. Press Enter to accept the displayed
+default or Ctrl+D to cancel before the search. Repository names appear in bold
+in the terminal. Output redirected to a file or pipe stays plain text.
+
+Pass options to run a search directly or show help and version information:
 
 ```sh
 trending-repos --help
