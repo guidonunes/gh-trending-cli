@@ -14,7 +14,11 @@ import com.guidonunes.trending.service.TrendingService;
 import picocli.CommandLine.ExitCode;
 
 import java.io.IOException;
+import java.net.http.HttpHeaders;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.concurrent.Callable;
 
 
@@ -78,7 +82,7 @@ public class TrendingCommand implements Callable<Integer> {
 
     private static String describeHttpFailure(GitHubHttpException error) {
         if (error.isRateLimited()) {
-            return "GitHub search rate limit reached. Try again later.";
+            return describeRateLimit(error);
         }
 
         int status = error.statusCode();
@@ -91,6 +95,38 @@ public class TrendingCommand implements Callable<Integer> {
             case 400, 422 -> "GitHub rejected the search query (HTTP " + status + ").";
             default -> error.getMessage() + ".";
         };
+    }
+
+    private static String describeRateLimit(GitHubHttpException error) {
+        HttpHeaders headers = error.headers();
+        List<String> guidance = new ArrayList<>();
+
+        OptionalLong retryAfter = nonNegativeHeader(headers, "Retry-After");
+        if (retryAfter.isPresent()) {
+            long seconds = retryAfter.getAsLong();
+            String unit = seconds == 1 ? " second" : " seconds";
+            guidance.add("Wait at least " + seconds + unit + " before retrying.");
+        }
+
+        if (error.isQuotaExhausted()) {
+            long reset = nonNegativeHeader(headers, "X-RateLimit-Reset").orElse(-1);
+            if (reset >= 0 && reset <= Instant.MAX.getEpochSecond()) {
+                guidance.add("Wait until " + Instant.ofEpochSecond(reset)
+                        + " for the quota to reset.");
+            }
+        }
+
+        String advice = guidance.isEmpty() ? "Try again later." : String.join(" ", guidance);
+        return "GitHub search rate limit reached. " + advice;
+    }
+
+    private static OptionalLong nonNegativeHeader(HttpHeaders headers, String name) {
+        try {
+            long value = headers.firstValueAsLong(name).orElse(-1);
+            return value >= 0 ? OptionalLong.of(value) : OptionalLong.empty();
+        } catch (NumberFormatException e) {
+            return OptionalLong.empty();
+        }
     }
 
 
@@ -110,7 +146,6 @@ public class TrendingCommand implements Callable<Integer> {
             if (number < 1 || number > 1000) {
                 throw new TypeConversionException(INVALID_LIMIT_MESSAGE);
             }
-
             return number;
         }
     }

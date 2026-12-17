@@ -165,4 +165,35 @@ public class MainTest {
         assertEquals("", errors.toString());
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "30, Wait at least 30 seconds before retrying.",
+            "unknown, Try again later."
+    })
+    void reportsRetryAfterWhenUsable(String headerValue, String expectedAdvice) {
+        stubFor(get(urlPathEqualTo("/search/repositories"))
+                .willReturn(aResponse().withStatus(429)
+                        .withHeader("Retry-After", headerValue)));
+
+        assertRateLimitFailure(expectedAdvice);
+    }
+
+    @Test
+    void reportsResetTimeWhenQuotaIsExhausted() {
+        long reset = Instant.parse("2026-03-31T13:00:00Z").getEpochSecond();
+
+        stubFor(get(urlPathEqualTo("/search/repositories"))
+                .willReturn(aResponse().withStatus(403)
+                        .withHeader("X-RateLimit-Remaining", "0")
+                        .withHeader("X-RateLimit-Reset", Long.toString(reset))));
+
+        assertRateLimitFailure("Wait until 2026-03-31T13:00:00Z for the quota to reset.");
+    }
+
+    private void assertRateLimitFailure(String expectedAdvice) {
+        assertEquals(1, commandLine.execute());
+        assertEquals("", output.toString());
+        assertEquals("GitHub search rate limit reached. " + expectedAdvice
+                + System.lineSeparator(), errors.toString());
+    }
 }
