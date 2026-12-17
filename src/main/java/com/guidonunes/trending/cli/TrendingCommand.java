@@ -14,7 +14,10 @@ import com.guidonunes.trending.service.TrendingService;
 import picocli.CommandLine.ExitCode;
 
 import java.io.IOException;
+import java.net.SocketException;
+import java.net.UnknownHostException;
 import java.net.http.HttpHeaders;
+import java.net.http.HttpTimeoutException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,6 +72,13 @@ public class TrendingCommand implements Callable<Integer> {
             return ExitCode.OK;
         } catch (GitHubHttpException e) {
             commandLine.getErr().println(describeHttpFailure(e));
+            return ExitCode.SOFTWARE;
+        } catch (HttpTimeoutException e) {
+            commandLine.getErr().println("GitHub search timed out. Try again.");
+            return ExitCode.SOFTWARE;
+        } catch (SocketException | UnknownHostException e) {
+            commandLine.getErr().println(
+                    "Could not reach GitHub. Check your network connection and try again.");
             return ExitCode.SOFTWARE;
         } catch (IOException e) {
             commandLine.getErr().println("GitHub search failed.");
