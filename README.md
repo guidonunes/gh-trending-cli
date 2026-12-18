@@ -21,7 +21,7 @@ From the repository root, run:
 ```sh
 ./mvnw clean verify
 
-install -D -m 644 target/trending-repos-0.1.0-SNAPSHOT-all.jar \
+install -D -m 644 target/trending-repos-0.1.1-all.jar \
   "$HOME/.local/share/trending-repos/trending-repos.jar"
 
 install -D -m 755 scripts/trending-repos \

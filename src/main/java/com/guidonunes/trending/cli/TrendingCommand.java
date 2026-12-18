@@ -31,7 +31,7 @@ import java.util.concurrent.Callable;
        name="trending-repos",
        description = "Find recently created GitHub repositories ranked by stars.",
         mixinStandardHelpOptions = true,
-        version = "0.1.0-SNAPSHOT",
+        version = "0.1.1",
         footer = "Try trending-repos --duration month --limit 20"
 )
 public class TrendingCommand implements Callable<Integer> {

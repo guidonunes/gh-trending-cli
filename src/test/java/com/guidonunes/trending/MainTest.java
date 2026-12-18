@@ -113,7 +113,7 @@ public class MainTest {
     @Test
     void printsVersion() {
         assertEquals(0, commandLine.execute("--version"));
-        assertEquals("0.1.0-SNAPSHOT" + System.lineSeparator(), output.toString());
+        assertEquals("0.1.1" + System.lineSeparator(), output.toString());
         assertEquals("", errors.toString());
     }
 
